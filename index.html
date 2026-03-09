@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>End Behavior Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']] },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+<style>
+  :root {
+    --chalk: #f0ede0;
+    --chalk-dim: #b8b4a0;
+    --board: #1a2e1a;
+    --accent: #e8c84a;
+    --accent2: #7ec8a0;
+    --red: #e87070;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #111;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier Prime', monospace;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, #0a1a0a 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, #0a100a 0%, transparent 60%);
+  }
+
+  .board-frame {
+    background: #3a2a1a;
+    padding: 18px;
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 4px #2a1a0a,
+      0 0 0 8px #1a0d00,
+      0 20px 60px rgba(0,0,0,0.8),
+      inset 0 2px 4px rgba(255,200,100,0.1);
+    width: 100%;
+    max-width: 740px;
+  }
+
+  .board {
+    background: var(--board);
+    border-radius: 4px;
+    padding: 28px 32px 32px;
+    position: relative;
+    overflow: hidden;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px);
+  }
+
+  .board::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.03) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 20px; }
+
+  .title {
+    font-family: 'Special Elite', cursive;
+    color: var(--chalk);
+    font-size: 1.45rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.85;
+    text-shadow: 0 0 20px rgba(240,237,224,0.2);
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 8px;
+  }
+
+  .score-item { color: var(--chalk-dim); font-size: 0.88rem; letter-spacing: 1px; }
+  .score-item span { color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+
+  .chalk-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(240,237,224,0.2), transparent);
+    margin: 16px 0;
+  }
+
+  /* Toggle Section */
+  .toggle-section { margin-bottom: 4px; }
+
+  .toggle-label {
+    color: var(--chalk-dim);
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .toggle-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .toggle-btn {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(240,237,224,0.18);
+    border-radius: 20px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--chalk-dim);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    user-select: none;
+  }
+
+  .toggle-btn:hover {
+    border-color: rgba(240,237,224,0.35);
+    color: var(--chalk);
+  }
+
+  .toggle-btn.active {
+    background: rgba(232,200,74,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .toggle-btn .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 6px;
+    vertical-align: middle;
+    opacity: 0.7;
+  }
+
+  .no-types-warning {
+    color: var(--red);
+    font-size: 0.75rem;
+    text-align: center;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    min-height: 18px;
+  }
+  .no-types-warning.show { opacity: 1; }
+
+  /* Polynomial Display */
+  .poly-section { text-align: center; margin: 14px 0 20px; }
+
+  .poly-label {
+    color: var(--chalk-dim);
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .poly-display {
+    color: var(--chalk);
+    text-shadow: 0 0 30px rgba(240,237,224,0.25), 1px 1px 0 rgba(0,0,0,0.5);
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    animation: writeIn 0.35s ease-out;
+    font-size: 1.1rem;
+  }
+
+  /* Scale up the MathJax rendered output */
+  .poly-display mjx-container {
+    font-size: 180% !important;
+  }
+
+  @keyframes writeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--chalk-dim);
+    border: 1px solid rgba(240,237,224,0.15);
+    border-radius: 3px;
+    padding: 2px 8px;
+    margin-top: 6px;
+    opacity: 0.65;
+  }
+
+  /* Question */
+  .question-section { text-align: center; margin-bottom: 18px; }
+  .question-text { color: var(--chalk); font-size: 1rem; opacity: 0.9; margin-bottom: 4px; }
+  .hint-text { color: var(--chalk-dim); font-size: 0.78rem; opacity: 0.7; }
+
+  /* Choice Buttons */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .choice-btn {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(240,237,224,0.18);
+    border-radius: 6px;
+    padding: 14px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .choice-btn:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(240,237,224,0.42);
+    transform: translateY(-1px);
+  }
+
+  .arrow-diagram {
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--chalk);
+    filter: drop-shadow(0 0 8px rgba(240,237,224,0.35));
+    letter-spacing: 8px;
+  }
+
+  .choice-label {
+    font-size: 0.7rem;
+    color: var(--chalk-dim);
+    text-align: center;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+
+  .choice-btn.correct  { background: rgba(126,200,160,0.2);  border-color: var(--accent2); animation: correctPulse 0.5s ease; }
+  .choice-btn.wrong    { background: rgba(232,112,112,0.15); border-color: var(--red);     animation: shake 0.4s ease; }
+  .choice-btn.reveal-correct { background: rgba(126,200,160,0.12); border-color: var(--accent2); }
+
+  @keyframes correctPulse { 0%{transform:scale(1)} 40%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  /* Feedback */
+  .feedback {
+    min-height: 46px;
+    text-align: center;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    color: var(--chalk);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .feedback.show    { opacity: 1; }
+  .feedback.correct { color: var(--accent2); }
+  .feedback.wrong   { color: var(--red); }
+  .feedback .explanation { display: block; font-size: 0.75rem; color: var(--chalk-dim); margin-top: 4px; line-height: 1.5; }
+
+  /* Next Button */
+  .next-btn {
+    display: block; width: 100%; padding: 13px;
+    background: transparent;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    color: var(--accent);
+    font-family: 'Special Elite', cursive;
+    font-size: 0.95rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0; pointer-events: none;
+  }
+  .next-btn.show { opacity: 1; pointer-events: all; }
+  .next-btn:hover { background: rgba(232,200,74,0.1); box-shadow: 0 0 20px rgba(232,200,74,0.18); }
+
+  /* Streak */
+  .streak {
+    position: absolute; top: 14px; right: 18px;
+    font-size: 0.74rem; color: var(--accent);
+    opacity: 0; transition: opacity 0.3s; letter-spacing: 1px;
+  }
+  .streak.show { opacity: 1; }
+
+  /* Tip Box */
+  .tip-box {
+    margin-top: 18px; padding: 11px 15px;
+    border-left: 3px solid rgba(240,237,224,0.14);
+    background: rgba(255,255,255,0.02);
+    border-radius: 0 4px 4px 0;
+  }
+  .tip-title { font-size: 0.68rem; color: var(--chalk-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+  .tip-body  { font-size: 0.76rem; color: var(--chalk-dim); opacity: 0.8; line-height: 1.65; }
+  .tip-body strong { color: var(--accent); }
+
+  @media (max-width: 480px) {
+    .board { padding: 18px; }
+    .arrow-diagram { font-size: 1.5rem; }
+    .poly-display mjx-container { font-size: 140% !important; }
+  }
+</style>
+</head>
+<body>
+<div class="board-frame">
+  <div class="board">
+    <div class="streak" id="streak"></div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="title">End Behavior Quiz</div>
+      <div class="score-row">
+        <div class="score-item">Score: <span id="score">0</span></div>
+        <div class="score-item">Question: <span id="qnum">1</span></div>
+        <div class="score-item">Streak: <span id="streakNum">0</span> 🔥</div>
+      </div>
+    </div>
+
+    <div class="chalk-line"></div>
+
+    <!-- Form Type Toggles -->
+    <div class="toggle-section">
+      <div class="toggle-label">Show polynomial in…</div>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="toggle-standard"  onclick="toggleType('standard')">
+          <span class="dot"></span>Standard Form
+        </button>
+        <button class="toggle-btn active" id="toggle-unordered" onclick="toggleType('unordered')">
+          <span class="dot"></span>Mixed Order
+        </button>
+        <button class="toggle-btn active" id="toggle-factored"  onclick="toggleType('factored')">
+          <span class="dot"></span>Factored Form
+        </button>
+      </div>
+      <div class="no-types-warning" id="noTypesWarning">⚠ Select at least one form type!</div>
+    </div>
+
+    <div class="chalk-line"></div>
+
+    <!-- Polynomial -->
+    <div class="poly-section">
+      <div class="poly-label">f(x) =</div>
+      <div class="poly-display" id="polyDisplay"></div>
+      <div class="form-badge" id="formBadge"></div>
+    </div>
+
+    <!-- Question -->
+    <div class="question-section">
+      <div class="question-text">What is the end behavior of this polynomial?</div>
+      <div class="hint-text">As x → −∞ and as x → +∞</div>
+    </div>
+
+    <!-- Choices -->
+    <div class="choices-grid" id="choicesGrid"></div>
+
+    <!-- Feedback -->
+    <div class="feedback" id="feedback">
+      <div>
+        <span id="feedbackMain"></span>
+        <span class="explanation" id="feedbackExp"></span>
+      </div>
+    </div>
+
+    <!-- Next -->
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+
+    <div class="chalk-line" style="margin-top:20px"></div>
+
+    <!-- Tip -->
+    <div class="tip-box">
+      <div class="tip-title">📐 The Rule</div>
+      <div class="tip-body">
+        End behavior is determined by the <strong>leading term</strong> (highest degree).<br>
+        <strong>Even + positive</strong> → both ends ↑ &nbsp;|&nbsp; <strong>Even + negative</strong> → both ends ↓<br>
+        <strong>Odd + positive</strong> → left ↓, right ↑ &nbsp;|&nbsp; <strong>Odd + negative</strong> → left ↑, right ↓
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── State ── */
+  let score = 0, qnum = 1, streak = 0;
+  let answered = false, correctAnswer = null;
+  const activeTypes = new Set(['standard', 'unordered', 'factored']);
+
+  /* ── Toggle Logic ── */
+  function toggleType(type) {
+    if (activeTypes.has(type)) {
+      if (activeTypes.size === 1) {
+        const w = document.getElementById('noTypesWarning');
+        w.className = 'no-types-warning show';
+        setTimeout(() => { w.className = 'no-types-warning'; }, 1800);
+        return;
+      }
+      activeTypes.delete(type);
+      document.getElementById('toggle-' + type).classList.remove('active');
+    } else {
+      activeTypes.add(type);
+      document.getElementById('toggle-' + type).classList.add('active');
+    }
+  }
+
+  /* ── Behaviors ── */
+  const behaviors = [
+    { id:'PP', label:'x→−∞: f(x)→+∞\nx→+∞: f(x)→+∞', leftArrow:'↖', rightArrow:'↗', desc:'Both ends UP',     condition:(d,l)=> d%2===0 && l>0 },
+    { id:'NN', label:'x→−∞: f(x)→−∞\nx→+∞: f(x)→−∞', leftArrow:'↙', rightArrow:'↘', desc:'Both ends DOWN',   condition:(d,l)=> d%2===0 && l<0 },
+    { id:'NP', label:'x→−∞: f(x)→−∞\nx→+∞: f(x)→+∞', leftArrow:'↙', rightArrow:'↗', desc:'Left ↓, Right ↑', condition:(d,l)=> d%2===1 && l>0 },
+    { id:'PN', label:'x→−∞: f(x)→+∞\nx→+∞: f(x)→−∞', leftArrow:'↖', rightArrow:'↘', desc:'Left ↑, Right ↓', condition:(d,l)=> d%2===1 && l<0 },
+  ];
+
+  /* ── Helpers ── */
+  function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function randCoeff(nonzero=true){
+    return nonzero ? pick([-5,-4,-3,-2,-1,1,2,3,4,5]) : pick([-4,-3,-2,-1,0,0,1,2,3,4]);
+  }
+
+  /* ── LaTeX builders ── */
+  function termLatex(coeff, deg, isFirst) {
+    if (coeff === 0) return '';
+    const abs = Math.abs(coeff);
+    const sign = isFirst ? (coeff < 0 ? '-' : '') : (coeff < 0 ? ' - ' : ' + ');
+    let varPart = '';
+    if (deg === 0)      varPart = String(abs);
+    else if (deg === 1) varPart = (abs === 1 ? '' : abs) + 'x';
+    else                varPart = (abs === 1 ? '' : abs) + 'x^{' + deg + '}';
+    return sign + varPart;
+  }
+
+  function buildExpandedLatex(terms) {
+    const nonzero = terms.filter(t => t.coeff !== 0);
+    if (!nonzero.length) return '0';
+    return nonzero.map((t,i) => termLatex(t.coeff, t.deg, i===0)).join('');
+  }
+
+  function factorLatex(root, exp) {
+    let inner = root === 0 ? 'x' : (root > 0 ? `x - ${root}` : `x + ${Math.abs(root)}`);
+    let s = `(${inner})`;
+    if (exp > 1) s += `^{${exp}}`;
+    return s;
+  }
+
+  /* ── Polynomial Generator ── */
+  function generatePolynomial() {
+    const type = pick(Array.from(activeTypes));
+
+    if (type === 'factored') {
+      const numFactors = randInt(2,4);
+      const roots = Array.from({length: numFactors}, () => randInt(-4,4));
+      const lc = randCoeff(true);
+      const degree = numFactors;
+
+      const rootCount = {};
+      roots.forEach(r => { rootCount[r] = (rootCount[r]||0) + 1; });
+      let uniqueRoots = Object.keys(rootCount).map(Number);
+      uniqueRoots.sort(() => Math.random() - 0.5);
+
+      let latex = '';
+      if (lc === -1)      latex = '-';
+      else if (lc !== 1)  latex = String(lc);
+      uniqueRoots.forEach(r => { latex += factorLatex(r, rootCount[r]); });
+
+      return { latex, degree, leading: lc, type: 'factored' };
+    }
+
+    // Expanded (standard or unordered)
+    const maxDeg = pick([2,3,4,5]);
+    const leading = randCoeff(true);
+    let terms = [{ coeff: leading, deg: maxDeg }];
+    for (let d = maxDeg-1; d >= 1; d--) terms.push({ coeff: randCoeff(false), deg: d });
+    terms.push({ coeff: randCoeff(false), deg: 0 });
+    terms = terms.filter(t => t.coeff !== 0 || t.deg === maxDeg);
+
+    if (type === 'unordered' && terms.length > 2) {
+      const leader = terms[0];
+      const rest = terms.slice(1);
+      for (let i = rest.length-1; i > 0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      const pos = randInt(1, rest.length);
+      rest.splice(pos, 0, leader);
+      return { latex: buildExpandedLatex(rest), degree: maxDeg, leading, type: 'unordered' };
+    }
+
+    return { latex: buildExpandedLatex(terms), degree: maxDeg, leading, type: 'standard' };
+  }
+
+  /* ── Load Question ── */
+  async function loadQuestion() {
+    answered = false;
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('nextBtn').className = 'next-btn';
+
+    const poly = generatePolynomial();
+    correctAnswer = behaviors.find(b => b.condition(poly.degree, poly.leading));
+
+    // Render polynomial via MathJax
+    const display = document.getElementById('polyDisplay');
+    display.style.animation = 'none';
+    void display.offsetHeight;
+    display.style.animation = '';
+    display.innerHTML = '\\(' + poly.latex + '\\)';
+    if (window.MathJax && MathJax.typesetPromise) {
+      await MathJax.typesetPromise([display]);
+    }
+
+    const badgeLabels = { standard:'Standard Form', unordered:'Mixed Order', factored:'Factored Form' };
+    document.getElementById('formBadge').textContent = badgeLabels[poly.type];
+    document.getElementById('qnum').textContent = qnum;
+
+    // Build choice buttons
+    const shuffled = [...behaviors].sort(() => Math.random()-0.5);
+    const grid = document.getElementById('choicesGrid');
+    grid.innerHTML = '';
+    for (const b of shuffled) {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.dataset.id = b.id;
+
+      const arrowEl = document.createElement('div');
+      arrowEl.className = 'arrow-diagram';
+      arrowEl.innerHTML = `<span>${b.leftArrow}</span><span>${b.rightArrow}</span>`;
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'choice-label';
+      labelEl.textContent = b.label;
+
+      btn.appendChild(arrowEl);
+      btn.appendChild(labelEl);
+      btn.onclick = () => handleAnswer(b.id);
+      grid.appendChild(btn);
+    }
+  }
+
+  /* ── Answer Handler ── */
+  function handleAnswer(choiceId) {
+    if (answered) return;
+    answered = true;
+
+    const isCorrect = choiceId === correctAnswer.id;
+    document.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.onclick = null;
+      if (btn.dataset.id === correctAnswer.id)
+        btn.classList.add(isCorrect ? 'correct' : 'reveal-correct');
+      else if (btn.dataset.id === choiceId && !isCorrect)
+        btn.classList.add('wrong');
+    });
+
+    const explanations = {
+      PP:'Even degree + positive leading → both ends rise.',
+      NN:'Even degree + negative leading → both ends fall.',
+      NP:'Odd degree + positive leading → falls left, rises right.',
+      PN:'Odd degree + negative leading → rises left, falls right.'
+    };
+
+    const fb     = document.getElementById('feedback');
+    const fbMain = document.getElementById('feedbackMain');
+    const fbExp  = document.getElementById('feedbackExp');
+
+    if (isCorrect) {
+      score++; streak++;
+      fbMain.textContent = '✓ Correct!';
+      fbExp.textContent  = explanations[correctAnswer.id];
+      fb.className = 'feedback show correct';
+    } else {
+      streak = 0;
+      fbMain.textContent = '✗ Not quite.';
+      fbExp.textContent  = 'Answer: ' + correctAnswer.desc + ' — ' + explanations[correctAnswer.id];
+      fb.className = 'feedback show wrong';
+    }
+
+    document.getElementById('score').textContent     = score;
+    document.getElementById('streakNum').textContent = streak;
+
+    const streakEl = document.getElementById('streak');
+    if (streak >= 3) { streakEl.textContent = streak + ' in a row! 🔥'; streakEl.className = 'streak show'; }
+    else              { streakEl.className = 'streak'; }
+
+    document.getElementById('nextBtn').className = 'next-btn show';
+  }
+
+  function nextQuestion() { qnum++; loadQuestion(); }
+
+  /* ── Init ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.MathJax) {
+      MathJax.startup.promise.then(() => loadQuestion());
+    } else {
+      loadQuestion();
+    }
+  });
+</script>
+</body>
+</html>
