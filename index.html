@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>End Behavior Quiz</title>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<title>End Behavior — Polynomial Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
   window.MathJax = {
     tex: { inlineMath: [['\\(','\\)']] },
@@ -15,415 +15,761 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
 <style>
   :root {
-    --chalk: #f0ede0;
-    --chalk-dim: #b8b4a0;
-    --board: #1a2e1a;
-    --accent: #e8c84a;
-    --accent2: #7ec8a0;
-    --red: #e87070;
+    --teal:       #2f72dc;
+    --teal-light: #e8f0fb;
+    --teal-mid:   #c2d6f8;
+    --green:      #2d8a4e;
+    --green-bg:   #e6f4ec;
+    --red:        #c0392b;
+    --red-bg:     #fdecea;
+    --text:       #1a1a1a;
+    --text-mid:   #555;
+    --text-dim:   #999;
+    --border:     #e0e0e0;
+    --bg:         #f5f5f5;
+    --white:      #ffffff;
+    --panel:      #ffffff;
+    --header-h:   52px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    background: #111;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Courier Prime', monospace;
-    padding: 20px;
-    background-image:
-      radial-gradient(ellipse at 20% 50%, #0a1a0a 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 50%, #0a100a 0%, transparent 60%);
   }
 
-  .board-frame {
-    background: #3a2a1a;
-    padding: 18px;
-    border-radius: 8px;
-    box-shadow:
-      0 0 0 4px #2a1a0a,
-      0 0 0 8px #1a0d00,
-      0 20px 60px rgba(0,0,0,0.8),
-      inset 0 2px 4px rgba(255,200,100,0.1);
-    width: 100%;
-    max-width: 740px;
-  }
-
-  .board {
-    background: var(--board);
-    border-radius: 4px;
-    padding: 28px 32px 32px;
-    position: relative;
-    overflow: hidden;
-    background-image:
-      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px),
-      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px);
-  }
-
-  .board::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.03) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  /* Header */
-  .header { text-align: center; margin-bottom: 20px; }
-
-  .title {
-    font-family: 'Special Elite', cursive;
-    color: var(--chalk);
-    font-size: 1.45rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    opacity: 0.85;
-    text-shadow: 0 0 20px rgba(240,237,224,0.2);
-  }
-
-  .score-row {
-    display: flex;
-    justify-content: center;
-    gap: 28px;
-    margin-top: 8px;
-  }
-
-  .score-item { color: var(--chalk-dim); font-size: 0.88rem; letter-spacing: 1px; }
-  .score-item span { color: var(--accent); font-weight: 700; font-size: 1.05rem; }
-
-  .chalk-line {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(240,237,224,0.2), transparent);
-    margin: 16px 0;
-  }
-
-  /* Toggle Section */
-  .toggle-section { margin-bottom: 4px; }
-
-  .toggle-label {
-    color: var(--chalk-dim);
-    font-size: 0.72rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    text-align: center;
-  }
-
-  .toggle-row {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .toggle-btn {
-    background: rgba(255,255,255,0.04);
-    border: 2px solid rgba(240,237,224,0.18);
-    border-radius: 20px;
-    padding: 7px 16px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    color: var(--chalk-dim);
-    font-family: 'Courier Prime', monospace;
-    font-size: 0.8rem;
-    letter-spacing: 0.5px;
-    user-select: none;
-  }
-
-  .toggle-btn:hover {
-    border-color: rgba(240,237,224,0.35);
-    color: var(--chalk);
-  }
-
-  .toggle-btn.active {
-    background: rgba(232,200,74,0.12);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .toggle-btn .dot {
-    display: inline-block;
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    margin-right: 6px;
-    vertical-align: middle;
-    opacity: 0.7;
-  }
-
-  .no-types-warning {
-    color: var(--red);
-    font-size: 0.75rem;
-    text-align: center;
-    margin-top: 8px;
-    opacity: 0;
-    transition: opacity 0.2s;
-    min-height: 18px;
-  }
-  .no-types-warning.show { opacity: 1; }
-
-  /* Polynomial Display */
-  .poly-section { text-align: center; margin: 14px 0 20px; }
-
-  .poly-label {
-    color: var(--chalk-dim);
-    font-size: 0.78rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .poly-display {
-    color: var(--chalk);
-    text-shadow: 0 0 30px rgba(240,237,224,0.25), 1px 1px 0 rgba(0,0,0,0.5);
-    min-height: 60px;
+  /* ── Top Bar ── */
+  .topbar {
+    height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 6px 10px;
-    animation: writeIn 0.35s ease-out;
-    font-size: 1.1rem;
+    padding: 0 20px;
+    gap: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    z-index: 10;
   }
 
-  /* Scale up the MathJax rendered output */
-  .poly-display mjx-container {
-    font-size: 180% !important;
-  }
-
-  @keyframes writeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .form-badge {
-    display: inline-block;
-    font-size: 0.68rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--chalk-dim);
-    border: 1px solid rgba(240,237,224,0.15);
-    border-radius: 3px;
-    padding: 2px 8px;
-    margin-top: 6px;
-    opacity: 0.65;
-  }
-
-  /* Question */
-  .question-section { text-align: center; margin-bottom: 18px; }
-  .question-text { color: var(--chalk); font-size: 1rem; opacity: 0.9; margin-bottom: 4px; }
-  .hint-text { color: var(--chalk-dim); font-size: 0.78rem; opacity: 0.7; }
-
-  /* Choice Buttons */
-  .choices-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .choice-btn {
-    background: rgba(255,255,255,0.04);
-    border: 2px solid rgba(240,237,224,0.18);
+  .topbar-logo {
+    width: 28px; height: 28px;
+    background: var(--teal);
     border-radius: 6px;
-    padding: 14px 10px;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+
+  .topbar-sub {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  .topbar-spacer { flex: 1; }
+
+  .topbar-stats {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .stat {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .stat-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--teal);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Main Layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* ── Left Panel ── */
+  .panel {
+    width: 42%;
+    min-width: 340px;
+    max-width: 520px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  /* ── Graph Area ── */
+  .graph-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    position: relative;
+    min-width: 0;
+  }
+
+  .graph-placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 10px;
+    color: var(--text-dim);
+  }
+
+  .graph-placeholder-icon {
+    font-size: 3rem;
+    opacity: 0.3;
+  }
+
+  .graph-placeholder-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0.5;
+  }
+
+  #graphCanvas {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  #graphCanvas.visible { display: block; }
+
+  /* ── START SCREEN (inside panel) ── */
+  #startPanel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 24px;
+    gap: 0;
+  }
+
+  #startPanel.hidden { display: none; }
+
+  .start-hero {
+    margin-bottom: 24px;
+  }
+
+  .start-hero h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .start-hero p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .form-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .form-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    user-select: none;
+    background: var(--white);
+  }
+
+  .form-option:hover {
+    border-color: var(--teal-mid);
+    background: var(--teal-light);
+  }
+
+  .form-option.active {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+
+  .form-option-check {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+
+  .form-option.active .form-option-check {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+
+  .form-option-check svg {
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  .form-option.active .form-option-check svg { opacity: 1; }
+
+  .form-option-text { flex: 1; }
+  .form-option-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .form-option-example { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+
+  .start-warning {
+    font-size: 0.75rem;
+    color: var(--red);
+    margin-top: -16px;
+    margin-bottom: 16px;
+    min-height: 18px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .start-warning.show { opacity: 1; }
+
+  .rule-box {
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 24px;
+  }
+
+  .rule-box-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .rule-box-intro {
+    font-size: 0.78rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .rule-box-intro strong { color: var(--teal); font-weight: 600; }
+
+  .rule-pairs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+  }
+
+  .rule-pair {
+    font-size: 0.76rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    white-space: nowrap;
+    padding-right: 12px;
+  }
+
+  .rule-pair strong { color: var(--teal); font-weight: 600; }
+
+  .begin-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+
+  .begin-btn:hover { background: #1f5ec4; }
+  .begin-btn:active { transform: scale(0.99); }
+
+  /* ── QUIZ SCREEN (inside panel) ── */
+  #quizPanel {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+  }
+
+  #quizPanel.visible { display: flex; }
+
+  /* Function display row */
+  .fn-row {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+  }
+
+  .fn-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .fn-display {
+    font-size: 1rem;
+    color: var(--text);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    animation: fadeSlideIn 0.3s ease;
+  }
+
+  .fn-display mjx-container { font-size: 155% !important; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fn-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--teal);
+    background: var(--teal-light);
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-top: 6px;
+  }
+
+  /* Question */
+  .q-row {
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-text {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .q-hint {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  /* Choices */
+  .choices {
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.12s ease;
   }
 
   .choice-btn:hover {
-    background: rgba(255,255,255,0.08);
-    border-color: rgba(240,237,224,0.42);
-    transform: translateY(-1px);
+    border-color: var(--teal-mid);
+    background: var(--teal-light);
   }
 
   .arrow-diagram {
-    font-size: 1.9rem;
+    font-size: 1.6rem;
     line-height: 1;
-    color: var(--chalk);
-    filter: drop-shadow(0 0 8px rgba(240,237,224,0.35));
-    letter-spacing: 8px;
+    letter-spacing: 6px;
+    color: var(--text);
   }
 
   .choice-label {
-    font-size: 0.7rem;
-    color: var(--chalk-dim);
+    font-size: 0.64rem;
+    color: var(--text-dim);
     text-align: center;
     line-height: 1.5;
     white-space: pre-line;
+    font-weight: 500;
   }
 
-  .choice-btn.correct  { background: rgba(126,200,160,0.2);  border-color: var(--accent2); animation: correctPulse 0.5s ease; }
-  .choice-btn.wrong    { background: rgba(232,112,112,0.15); border-color: var(--red);     animation: shake 0.4s ease; }
-  .choice-btn.reveal-correct { background: rgba(126,200,160,0.12); border-color: var(--accent2); }
-
-  @keyframes correctPulse { 0%{transform:scale(1)} 40%{transform:scale(1.04)} 100%{transform:scale(1)} }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-
-  /* Feedback */
-  .feedback {
-    min-height: 46px;
-    text-align: center;
-    font-size: 1rem;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 14px;
-    color: var(--chalk);
-    opacity: 0; transition: opacity 0.2s;
+  .choice-btn.correct {
+    border-color: var(--green);
+    background: var(--green-bg);
+    animation: popIn 0.3s ease;
   }
-  .feedback.show    { opacity: 1; }
-  .feedback.correct { color: var(--accent2); }
-  .feedback.wrong   { color: var(--red); }
-  .feedback .explanation { display: block; font-size: 0.75rem; color: var(--chalk-dim); margin-top: 4px; line-height: 1.5; }
 
-  /* Next Button */
+  .choice-btn.correct .arrow-diagram,
+  .choice-btn.correct .choice-label { color: var(--green); }
+
+  .choice-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-bg);
+    animation: shake 0.35s ease;
+  }
+
+  .choice-btn.wrong .arrow-diagram,
+  .choice-btn.wrong .choice-label { color: var(--red); }
+
+  .choice-btn.reveal-correct {
+    border-color: var(--green);
+    background: var(--green-bg);
+    opacity: 0.75;
+  }
+
+  .choice-btn.reveal-correct .arrow-diagram,
+  .choice-btn.reveal-correct .choice-label { color: var(--green); }
+
+  @keyframes popIn  { 0%{transform:scale(1)} 40%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  @keyframes shake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  /* Feedback strip */
+  .feedback-row {
+    padding: 12px 20px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .feedback-row.show { opacity: 1; }
+
+  .feedback-icon {
+    font-size: 1.1rem;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .feedback-text { flex: 1; }
+  .feedback-main { font-size: 0.88rem; font-weight: 600; }
+  .feedback-exp  { font-size: 0.75rem; color: var(--text-mid); margin-top: 2px; }
+
+  .feedback-row.correct .feedback-main { color: var(--green); }
+  .feedback-row.wrong   .feedback-main { color: var(--red); }
+
+  /* Next button row */
+  .action-row {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
   .next-btn {
-    display: block; width: 100%; padding: 13px;
-    background: transparent;
-    border: 2px solid var(--accent);
-    border-radius: 6px;
-    color: var(--accent);
-    font-family: 'Special Elite', cursive;
-    font-size: 0.95rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
+    width: 100%;
+    padding: 11px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
-    opacity: 0; pointer-events: none;
+    transition: background 0.15s;
+    opacity: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
+
   .next-btn.show { opacity: 1; pointer-events: all; }
-  .next-btn:hover { background: rgba(232,200,74,0.1); box-shadow: 0 0 20px rgba(232,200,74,0.18); }
+  .next-btn:hover { background: #1f5ec4; }
 
-  /* Streak */
-  .streak {
-    position: absolute; top: 14px; right: 18px;
-    font-size: 0.74rem; color: var(--accent);
-    opacity: 0; transition: opacity 0.3s; letter-spacing: 1px;
+  /* Rule box inside quiz panel */
+  .quiz-rule-box {
+    margin: 14px 16px;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
   }
-  .streak.show { opacity: 1; }
 
-  /* Tip Box */
-  .tip-box {
-    margin-top: 18px; padding: 11px 15px;
-    border-left: 3px solid rgba(240,237,224,0.14);
-    background: rgba(255,255,255,0.02);
-    border-radius: 0 4px 4px 0;
+  .quiz-rule-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
   }
-  .tip-title { font-size: 0.68rem; color: var(--chalk-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
-  .tip-body  { font-size: 0.76rem; color: var(--chalk-dim); opacity: 0.8; line-height: 1.65; }
-  .tip-body strong { color: var(--accent); }
 
-  @media (max-width: 480px) {
-    .board { padding: 18px; }
-    .arrow-diagram { font-size: 1.5rem; }
-    .poly-display mjx-container { font-size: 140% !important; }
+  .quiz-rule-intro {
+    font-size: 0.76rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+
+  .quiz-rule-intro strong { color: var(--teal); font-weight: 600; }
+
+  .quiz-rule-pairs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 0;
+  }
+
+  .quiz-rule-pair {
+    font-size: 0.74rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    white-space: nowrap;
+    padding-right: 14px;
+  }
+
+  .quiz-rule-pair strong { color: var(--teal); font-weight: 600; }
+
+  /* ── Graph canvas (full area) ── */
+  .graph-area canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* ── Graph label overlay ── */
+  .graph-label-overlay {
+    position: absolute;
+    top: 14px; left: 16px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .graph-label-overlay.show { opacity: 1; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .main { flex-direction: column; }
+    .panel { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); max-height: 60vh; }
+    .graph-area { min-height: 280px; }
+    .topbar-stats { gap: 14px; }
+    #graphCanvas { position: static; width: 100% !important; height: 100% !important; }
   }
 </style>
 </head>
 <body>
-<div class="board-frame">
-  <div class="board">
-    <div class="streak" id="streak"></div>
 
-    <!-- Header -->
-    <div class="header">
-      <div class="title">End Behavior Quiz</div>
-      <div class="score-row">
-        <div class="score-item">Score: <span id="score">0</span></div>
-        <div class="score-item">Question: <span id="qnum">1</span></div>
-        <div class="score-item">Streak: <span id="streakNum">0</span> 🔥</div>
-      </div>
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-logo">f(x)</div>
+  <div>
+    <div class="topbar-title">End Behavior Quiz</div>
+    <div class="topbar-sub">Algebra 2 · Polynomials</div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-stats" id="topbarStats" style="display:none">
+    <div class="stat">
+      <div class="stat-val" id="score">0</div>
+      <div class="stat-label">Score</div>
     </div>
-
-    <div class="chalk-line"></div>
-
-    <!-- Form Type Toggles -->
-    <div class="toggle-section">
-      <div class="toggle-label">Show polynomial in…</div>
-      <div class="toggle-row">
-        <button class="toggle-btn active" id="toggle-standard"  onclick="toggleType('standard')">
-          <span class="dot"></span>Standard Form
-        </button>
-        <button class="toggle-btn active" id="toggle-unordered" onclick="toggleType('unordered')">
-          <span class="dot"></span>Mixed Order
-        </button>
-        <button class="toggle-btn active" id="toggle-factored"  onclick="toggleType('factored')">
-          <span class="dot"></span>Factored Form
-        </button>
-      </div>
-      <div class="no-types-warning" id="noTypesWarning">⚠ Select at least one form type!</div>
+    <div class="stat">
+      <div class="stat-val" id="qnum">1</div>
+      <div class="stat-label">Question</div>
     </div>
-
-    <div class="chalk-line"></div>
-
-    <!-- Polynomial -->
-    <div class="poly-section">
-      <div class="poly-label">f(x) =</div>
-      <div class="poly-display" id="polyDisplay"></div>
-      <div class="form-badge" id="formBadge"></div>
-    </div>
-
-    <!-- Question -->
-    <div class="question-section">
-      <div class="question-text">What is the end behavior of this polynomial?</div>
-      <div class="hint-text">As x → −∞ and as x → +∞</div>
-    </div>
-
-    <!-- Choices -->
-    <div class="choices-grid" id="choicesGrid"></div>
-
-    <!-- Feedback -->
-    <div class="feedback" id="feedback">
-      <div>
-        <span id="feedbackMain"></span>
-        <span class="explanation" id="feedbackExp"></span>
-      </div>
-    </div>
-
-    <!-- Next -->
-    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
-
-    <div class="chalk-line" style="margin-top:20px"></div>
-
-    <!-- Tip -->
-    <div class="tip-box">
-      <div class="tip-title">📐 The Rule</div>
-      <div class="tip-body">
-        End behavior is determined by the <strong>leading term</strong> (highest degree).<br>
-        <strong>Even + positive</strong> → both ends ↑ &nbsp;|&nbsp; <strong>Even + negative</strong> → both ends ↓<br>
-        <strong>Odd + positive</strong> → left ↓, right ↑ &nbsp;|&nbsp; <strong>Odd + negative</strong> → left ↑, right ↓
-      </div>
+    <div class="stat">
+      <div class="stat-val" id="streakNum">0</div>
+      <div class="stat-label">Streak 🔥</div>
     </div>
   </div>
 </div>
 
+<!-- Main -->
+<div class="main">
+
+  <!-- Left Panel -->
+  <div class="panel">
+
+    <!-- START SCREEN -->
+    <div id="startPanel">
+      <div class="start-hero">
+        <h2>Polynomial End Behavior</h2>
+        <p>Practice identifying end behavior from standard, mixed-order, and factored polynomial expressions.</p>
+      </div>
+
+      <div class="section-label">Choose form types to practice</div>
+
+      <div class="form-options">
+        <div class="form-option active" id="opt-standard" onclick="startToggle('standard')">
+          <div class="form-option-check">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="form-option-text">
+            <div class="form-option-name">Standard Form</div>
+            <div class="form-option-example">e.g. 3x⁴ − 2x² + x − 5</div>
+          </div>
+        </div>
+
+        <div class="form-option active" id="opt-unordered" onclick="startToggle('unordered')">
+          <div class="form-option-check">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="form-option-text">
+            <div class="form-option-name">Mixed Order</div>
+            <div class="form-option-example">e.g. −2x² + 3x⁴ + x − 5</div>
+          </div>
+        </div>
+
+        <div class="form-option active" id="opt-factored" onclick="startToggle('factored')">
+          <div class="form-option-check">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="form-option-text">
+            <div class="form-option-name">Factored Form</div>
+            <div class="form-option-example">e.g. 2(x − 1)(x + 3)²</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-warning" id="startWarning">⚠ Select at least one form type.</div>
+
+      <div class="rule-box">
+        <div class="rule-box-title">📐 The Rule</div>
+        <div class="rule-box-intro">
+          End behavior depends on a combination of both the <strong>degree</strong> and the <strong>leading coefficient</strong>.
+        </div>
+        <div class="rule-pairs">
+          <div class="rule-pair"><strong>(Even degree) + (positive coeff)</strong> → both ends ↑</div>
+          <div class="rule-pair"><strong>(Even degree) + (negative coeff)</strong> → both ends ↓</div>
+          <div class="rule-pair"><strong>(Odd degree) + (positive coeff)</strong> → left ↓, right ↑</div>
+          <div class="rule-pair"><strong>(Odd degree) + (negative coeff)</strong> → left ↑, right ↓</div>
+        </div>
+      </div>
+
+      <button class="begin-btn" onclick="beginQuiz()">Begin →</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizPanel">
+
+      <div class="fn-row">
+        <div class="fn-label">f(x) =</div>
+        <div class="fn-display" id="polyDisplay"></div>
+        <div class="fn-badge" id="formBadge"></div>
+      </div>
+
+      <div class="q-row">
+        <div class="q-text">What is the end behavior?</div>
+        <div class="q-hint">As x → −∞ and as x → +∞</div>
+      </div>
+
+      <div class="choices" id="choicesGrid"></div>
+
+      <div class="feedback-row" id="feedback">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-text">
+          <div class="feedback-main" id="feedbackMain"></div>
+          <div class="feedback-exp"  id="feedbackExp"></div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+          Next Question <span>→</span>
+        </button>
+      </div>
+
+      <div class="quiz-rule-box">
+        <div class="quiz-rule-title">📐 The Rule</div>
+        <div class="quiz-rule-intro">
+          End behavior depends on a combination of both the <strong>degree</strong> and the <strong>leading coefficient</strong>.
+        </div>
+        <div class="quiz-rule-pairs">
+          <div class="quiz-rule-pair"><strong>(Even degree) + (positive coeff)</strong> → both ends ↑</div>
+          <div class="quiz-rule-pair"><strong>(Even degree) + (negative coeff)</strong> → both ends ↓</div>
+          <div class="quiz-rule-pair"><strong>(Odd degree) + (positive coeff)</strong> → left ↓, right ↑</div>
+          <div class="quiz-rule-pair"><strong>(Odd degree) + (negative coeff)</strong> → left ↑, right ↓</div>
+        </div>
+      </div>
+
+    </div><!-- end quizPanel -->
+
+  </div><!-- end panel -->
+
+  <!-- Graph Area -->
+  <div class="graph-area" id="graphArea">
+    <div class="graph-placeholder" id="graphPlaceholder">
+      <div class="graph-placeholder-icon">📈</div>
+      <div class="graph-placeholder-text">Graph appears after you answer</div>
+    </div>
+    <canvas id="graphCanvas"></canvas>
+    <div class="graph-label-overlay" id="graphLabel">Graph of f(x)</div>
+  </div>
+
+</div><!-- end main -->
+
 <script>
   /* ── State ── */
   let score = 0, qnum = 1, streak = 0;
-  let answered = false, correctAnswer = null;
+  let answered = false, correctAnswer = null, currentPolyFn = null, currentPolyData = null;
   const activeTypes = new Set(['standard', 'unordered', 'factored']);
-
-  /* ── Toggle Logic ── */
-  function toggleType(type) {
-    if (activeTypes.has(type)) {
-      if (activeTypes.size === 1) {
-        const w = document.getElementById('noTypesWarning');
-        w.className = 'no-types-warning show';
-        setTimeout(() => { w.className = 'no-types-warning'; }, 1800);
-        return;
-      }
-      activeTypes.delete(type);
-      document.getElementById('toggle-' + type).classList.remove('active');
-    } else {
-      activeTypes.add(type);
-      document.getElementById('toggle-' + type).classList.add('active');
-    }
-  }
 
   /* ── Behaviors ── */
   const behaviors = [
@@ -445,96 +791,125 @@
     if (coeff === 0) return '';
     const abs = Math.abs(coeff);
     const sign = isFirst ? (coeff < 0 ? '-' : '') : (coeff < 0 ? ' - ' : ' + ');
-    let varPart = '';
-    if (deg === 0)      varPart = String(abs);
-    else if (deg === 1) varPart = (abs === 1 ? '' : abs) + 'x';
-    else                varPart = (abs === 1 ? '' : abs) + 'x^{' + deg + '}';
-    return sign + varPart;
+    let v = deg===0 ? String(abs) : deg===1 ? (abs===1?'':abs)+'x' : (abs===1?'':abs)+'x^{'+deg+'}';
+    return sign + v;
   }
-
   function buildExpandedLatex(terms) {
-    const nonzero = terms.filter(t => t.coeff !== 0);
-    if (!nonzero.length) return '0';
-    return nonzero.map((t,i) => termLatex(t.coeff, t.deg, i===0)).join('');
+    const nz = terms.filter(t => t.coeff !== 0);
+    return nz.length ? nz.map((t,i) => termLatex(t.coeff, t.deg, i===0)).join('') : '0';
   }
-
   function factorLatex(root, exp) {
-    let inner = root === 0 ? 'x' : (root > 0 ? `x - ${root}` : `x + ${Math.abs(root)}`);
-    let s = `(${inner})`;
-    if (exp > 1) s += `^{${exp}}`;
-    return s;
+    let inner = root===0 ? 'x' : root>0 ? `x - ${root}` : `x + ${Math.abs(root)}`;
+    return `(${inner})` + (exp>1 ? `^{${exp}}` : '');
   }
 
-  /* ── Polynomial Generator ── */
+  /* ── Evaluatable builders ── */
+  function makePolyFnFromTerms(terms) {
+    return x => terms.reduce((sum,t) => sum + t.coeff * Math.pow(x, t.deg), 0);
+  }
+  function makePolyFnFromFactors(rootCount, lc) {
+    return x => {
+      let v = lc;
+      for (const [r, exp] of Object.entries(rootCount)) v *= Math.pow(x - Number(r), exp);
+      return v;
+    };
+  }
+
   function generatePolynomial() {
     const type = pick(Array.from(activeTypes));
-
     if (type === 'factored') {
-      const numFactors = randInt(2,4);
+      const numFactors = randInt(2,10);
       const roots = Array.from({length: numFactors}, () => randInt(-4,4));
       const lc = randCoeff(true);
-      const degree = numFactors;
-
       const rootCount = {};
       roots.forEach(r => { rootCount[r] = (rootCount[r]||0) + 1; });
       let uniqueRoots = Object.keys(rootCount).map(Number);
-      uniqueRoots.sort(() => Math.random() - 0.5);
-
-      let latex = '';
-      if (lc === -1)      latex = '-';
-      else if (lc !== 1)  latex = String(lc);
-      uniqueRoots.forEach(r => { latex += factorLatex(r, rootCount[r]); });
-
-      return { latex, degree, leading: lc, type: 'factored' };
-    }
-
-    // Expanded (standard or unordered)
-    const maxDeg = pick([2,3,4,5]);
-    const leading = randCoeff(true);
-    let terms = [{ coeff: leading, deg: maxDeg }];
-    for (let d = maxDeg-1; d >= 1; d--) terms.push({ coeff: randCoeff(false), deg: d });
-    terms.push({ coeff: randCoeff(false), deg: 0 });
-    terms = terms.filter(t => t.coeff !== 0 || t.deg === maxDeg);
-
-    if (type === 'unordered' && terms.length > 2) {
-      const leader = terms[0];
-      const rest = terms.slice(1);
-      for (let i = rest.length-1; i > 0; i--) {
-        const j = Math.floor(Math.random()*(i+1));
-        [rest[i], rest[j]] = [rest[j], rest[i]];
+      // Cap to 6 unique factors for display; merge extras into existing roots
+      if (uniqueRoots.length > 6) {
+        const kept = uniqueRoots.slice(0, 6);
+        const dropped = uniqueRoots.slice(6);
+        dropped.forEach(r => { rootCount[kept[r % kept.length]] += rootCount[r]; delete rootCount[r]; });
+        uniqueRoots = kept;
       }
-      const pos = randInt(1, rest.length);
-      rest.splice(pos, 0, leader);
-      return { latex: buildExpandedLatex(rest), degree: maxDeg, leading, type: 'unordered' };
+      uniqueRoots.sort(() => Math.random() - 0.5);
+      let latex = lc===-1 ? '-' : lc!==1 ? String(lc) : '';
+      uniqueRoots.forEach(r => { latex += factorLatex(r, rootCount[r]); });
+      const fn = makePolyFnFromFactors(rootCount, lc);
+      return { latex, degree: numFactors, leading: lc, type: 'factored', fn, rootCount, terms: null };
     }
+    const maxDeg = pick([2,3,4,5,6,7,8,9,10]);
+    const leading = randCoeff(true);
+    // Always include leading term + up to 4 random middle terms + optional constant = max 6 terms
+    const allMiddle = [];
+    for (let d = maxDeg-1; d >= 1; d--) allMiddle.push(d);
+    for (let i = allMiddle.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [allMiddle[i],allMiddle[j]]=[allMiddle[j],allMiddle[i]]; }
+    const pickedMiddle = allMiddle.slice(0, 4);
+    let terms = [{ coeff: leading, deg: maxDeg }];
+    pickedMiddle.forEach(d => { const c = randCoeff(false); if (c !== 0) terms.push({ coeff: c, deg: d }); });
+    const constTerm = randCoeff(false);
+    if (constTerm !== 0) terms.push({ coeff: constTerm, deg: 0 });
+    terms.sort((a,b) => b.deg - a.deg);
+    if (type === 'unordered' && terms.length > 2) {
+      const leader = terms[0], rest = terms.slice(1);
+      for (let i=rest.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [rest[i],rest[j]]=[rest[j],rest[i]]; }
+      rest.splice(randInt(1,rest.length), 0, leader);
+      return { latex: buildExpandedLatex(rest), degree: maxDeg, leading, type: 'unordered', fn: makePolyFnFromTerms(terms), rootCount: null, terms };
+    }
+    return { latex: buildExpandedLatex(terms), degree: maxDeg, leading, type: 'standard', fn: makePolyFnFromTerms(terms), rootCount: null, terms };
+  }
 
-    return { latex: buildExpandedLatex(terms), degree: maxDeg, leading, type: 'standard' };
+  /* ── Start Screen Toggle ── */
+  function startToggle(type) {
+    if (activeTypes.has(type)) {
+      if (activeTypes.size === 1) {
+        const w = document.getElementById('startWarning');
+        w.className = 'start-warning show';
+        setTimeout(() => w.className = 'start-warning', 1800);
+        return;
+      }
+      activeTypes.delete(type);
+      document.getElementById('opt-' + type).classList.remove('active');
+    } else {
+      activeTypes.add(type);
+      document.getElementById('opt-' + type).classList.add('active');
+    }
+  }
+
+  /* ── Begin ── */
+  function beginQuiz() {
+    document.getElementById('startPanel').classList.add('hidden');
+    document.getElementById('quizPanel').classList.add('visible');
+    document.getElementById('topbarStats').style.display = 'flex';
+    loadQuestion();
   }
 
   /* ── Load Question ── */
   async function loadQuestion() {
     answered = false;
-    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('feedback').className = 'feedback-row';
     document.getElementById('nextBtn').className = 'next-btn';
 
+    // Hide graph, show placeholder
+    document.getElementById('graphCanvas').className = '';
+    document.getElementById('graphPlaceholder').style.display = 'flex';
+    document.getElementById('graphLabel').className = 'graph-label-overlay';
+
     const poly = generatePolynomial();
+    currentPolyFn = poly.fn;
+    currentPolyData = poly;
     correctAnswer = behaviors.find(b => b.condition(poly.degree, poly.leading));
 
-    // Render polynomial via MathJax
     const display = document.getElementById('polyDisplay');
     display.style.animation = 'none';
     void display.offsetHeight;
     display.style.animation = '';
     display.innerHTML = '\\(' + poly.latex + '\\)';
-    if (window.MathJax && MathJax.typesetPromise) {
-      await MathJax.typesetPromise([display]);
-    }
+    if (window.MathJax && MathJax.typesetPromise) await MathJax.typesetPromise([display]);
 
     const badgeLabels = { standard:'Standard Form', unordered:'Mixed Order', factored:'Factored Form' };
     document.getElementById('formBadge').textContent = badgeLabels[poly.type];
     document.getElementById('qnum').textContent = qnum;
 
-    // Build choice buttons
     const shuffled = [...behaviors].sort(() => Math.random()-0.5);
     const grid = document.getElementById('choicesGrid');
     grid.innerHTML = '';
@@ -542,17 +917,7 @@
       const btn = document.createElement('button');
       btn.className = 'choice-btn';
       btn.dataset.id = b.id;
-
-      const arrowEl = document.createElement('div');
-      arrowEl.className = 'arrow-diagram';
-      arrowEl.innerHTML = `<span>${b.leftArrow}</span><span>${b.rightArrow}</span>`;
-
-      const labelEl = document.createElement('div');
-      labelEl.className = 'choice-label';
-      labelEl.textContent = b.label;
-
-      btn.appendChild(arrowEl);
-      btn.appendChild(labelEl);
+      btn.innerHTML = `<div class="arrow-diagram"><span>${b.leftArrow}</span><span>${b.rightArrow}</span></div><div class="choice-label">${b.label}</div>`;
       btn.onclick = () => handleAnswer(b.id);
       grid.appendChild(btn);
     }
@@ -566,10 +931,8 @@
     const isCorrect = choiceId === correctAnswer.id;
     document.querySelectorAll('.choice-btn').forEach(btn => {
       btn.onclick = null;
-      if (btn.dataset.id === correctAnswer.id)
-        btn.classList.add(isCorrect ? 'correct' : 'reveal-correct');
-      else if (btn.dataset.id === choiceId && !isCorrect)
-        btn.classList.add('wrong');
+      if (btn.dataset.id === correctAnswer.id) btn.classList.add(isCorrect ? 'correct' : 'reveal-correct');
+      else if (btn.dataset.id === choiceId && !isCorrect) btn.classList.add('wrong');
     });
 
     const explanations = {
@@ -579,41 +942,195 @@
       PN:'Odd degree + negative leading → rises left, falls right.'
     };
 
-    const fb     = document.getElementById('feedback');
-    const fbMain = document.getElementById('feedbackMain');
-    const fbExp  = document.getElementById('feedbackExp');
+    const fb = document.getElementById('feedback');
+    document.getElementById('feedbackIcon').textContent = isCorrect ? '✓' : '✗';
+    document.getElementById('feedbackMain').textContent = isCorrect ? 'Correct!' : 'Not quite.';
+    document.getElementById('feedbackExp').textContent  = isCorrect ? explanations[correctAnswer.id] : 'Answer: ' + correctAnswer.desc + ' — ' + explanations[correctAnswer.id];
+    fb.className = 'feedback-row show ' + (isCorrect ? 'correct' : 'wrong');
 
-    if (isCorrect) {
-      score++; streak++;
-      fbMain.textContent = '✓ Correct!';
-      fbExp.textContent  = explanations[correctAnswer.id];
-      fb.className = 'feedback show correct';
-    } else {
-      streak = 0;
-      fbMain.textContent = '✗ Not quite.';
-      fbExp.textContent  = 'Answer: ' + correctAnswer.desc + ' — ' + explanations[correctAnswer.id];
-      fb.className = 'feedback show wrong';
-    }
+    if (isCorrect) { score++; streak++; }
+    else { streak = 0; }
 
     document.getElementById('score').textContent     = score;
     document.getElementById('streakNum').textContent = streak;
 
-    const streakEl = document.getElementById('streak');
-    if (streak >= 3) { streakEl.textContent = streak + ' in a row! 🔥'; streakEl.className = 'streak show'; }
-    else              { streakEl.className = 'streak'; }
+    // Draw graph in right panel
+    setTimeout(() => {
+      document.getElementById('graphPlaceholder').style.display = 'none';
+      const canvas = document.getElementById('graphCanvas');
+      canvas.className = 'visible';
+      drawGraph(currentPolyFn, isCorrect, currentPolyData);
+      document.getElementById('graphLabel').className = 'graph-label-overlay show';
+    }, 100);
 
     document.getElementById('nextBtn').className = 'next-btn show';
   }
 
   function nextQuestion() { qnum++; loadQuestion(); }
 
+  /* ── Graph Drawing ── */
+  function drawGraph(fn, isCorrect, polyData) {
+    const canvas = document.getElementById('graphCanvas');
+    const area   = document.getElementById('graphArea');
+    const dpr    = window.devicePixelRatio || 1;
+    const W      = area.clientWidth;
+    const H      = area.clientHeight;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = '#fafafa';
+    ctx.fillRect(0, 0, W, H);
+
+    const xMin = -6, xMax = 6;
+    const steps = 600;
+    const dx = (xMax - xMin) / steps;
+
+    // ── Y-range: find local extrema, set scale so their span = 25% of canvas height
+    // Sample densely across the inner x domain
+    const innerXMin = xMin * 0.75, innerXMax = xMax * 0.75;
+    const sampleXs = [], sampleYs = [];
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + i * dx;
+      const y = fn(x);
+      if (isFinite(y)) { sampleXs.push(x); sampleYs.push(y); }
+    }
+    if (!sampleYs.length) return;
+
+    // Find local extrema by scanning for derivative sign flips in inner region
+    const localExtrema = [];
+    for (let i = 1; i < sampleXs.length - 1; i++) {
+      if (sampleXs[i] < innerXMin || sampleXs[i] > innerXMax) continue;
+      const dy1 = sampleYs[i]   - sampleYs[i-1];
+      const dy2 = sampleYs[i+1] - sampleYs[i];
+      if (dy1 * dy2 < 0) localExtrema.push(sampleYs[i]); // sign flip = local extremum
+    }
+
+    let yMin, yMax;
+    if (localExtrema.length >= 2) {
+      // Use the range between the most extreme local min and local max
+      const localMin = Math.min(...localExtrema);
+      const localMax = Math.max(...localExtrema);
+      const extremaSpan = localMax - localMin;
+
+      // We want extremaSpan to occupy 25% of the canvas height in data-units.
+      // So: totalYRange = extremaSpan / 0.25 = extremaSpan * 4
+      const totalRange = extremaSpan * 4;
+      // Center the view on the midpoint of the extrema
+      const mid = (localMin + localMax) / 2;
+      yMin = mid - totalRange / 2;
+      yMax = mid + totalRange / 2;
+    } else {
+      // Fallback: no clear extrema (e.g. monotone function) — use inner y range * 4 for zoom
+      const innerYs = sampleYs.filter((_, i) => sampleXs[i] >= innerXMin && sampleXs[i] <= innerXMax);
+      const iMin = Math.min(...innerYs), iMax = Math.max(...innerYs);
+      const span = Math.max(iMax - iMin, 2);
+      const mid = (iMin + iMax) / 2;
+      yMin = mid - span * 2;
+      yMax = mid + span * 2;
+    }
+
+    // Safety: ensure minimum visible range
+    if (yMax - yMin < 4) { const mid = (yMin+yMax)/2; yMin = mid-2; yMax = mid+2; }
+    const span = yMax - yMin;
+
+    const toX = x => ((x - xMin) / (xMax - xMin)) * W;
+    const toY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+
+    // Grid
+    ctx.strokeStyle = '#e8e8e8';
+    ctx.lineWidth = 1;
+    for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+      ctx.beginPath(); ctx.moveTo(toX(gx), 0); ctx.lineTo(toX(gx), H); ctx.stroke();
+    }
+    const yRange = yMax - yMin;
+    const rawStep = yRange / 6;
+    const magnitude = Math.pow(10, Math.floor(Math.log10(Math.abs(rawStep) || 1)));
+    const niceStep = Math.ceil(rawStep / magnitude) * magnitude || 1;
+    const yStart = Math.ceil(yMin / niceStep) * niceStep;
+    for (let gy = yStart; gy <= yMax; gy += niceStep) {
+      const py = toY(gy);
+      if (py < 0 || py > H) continue;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#bbb';
+    ctx.lineWidth = 1.5;
+    const hasXAxis = yMin <= 0 && yMax >= 0;
+    const hasYAxis = xMin <= 0 && xMax >= 0;
+    if (hasXAxis) {
+      const ay = toY(0);
+      ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(W, ay); ctx.stroke();
+    }
+    if (hasYAxis) {
+      const ax = toX(0);
+      ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, H); ctx.stroke();
+    }
+
+    // X-axis tick numbers
+    ctx.fillStyle = '#aaa';
+    ctx.font = '500 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    const axisLabelY = hasXAxis ? toY(0) + 14 : H - 5;
+    for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+      if (gx === 0) continue;
+      const cx = toX(gx);
+      if (cx > 14 && cx < W - 14) ctx.fillText(gx, cx, axisLabelY);
+    }
+
+    // Y-axis tick numbers
+    ctx.textAlign = 'right';
+    const axisLabelX = hasYAxis ? toX(0) - 5 : 32;
+    for (let gy = yStart; gy <= yMax; gy += niceStep) {
+      if (Math.abs(gy) < niceStep * 0.01) continue;
+      const py = toY(gy);
+      if (py < 10 || py > H - 5) continue;
+      ctx.fillText(gy % 1 === 0 ? gy : gy.toFixed(1), axisLabelX, py + 4);
+    }
+
+    // Curve
+    const curveColor = isCorrect ? '#388e3c' : '#d32f2f';
+    ctx.strokeStyle = curveColor;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    let penDown = false;
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + i * dx;
+      const y = fn(x);
+      if (!isFinite(y) || y < yMin - span * 3 || y > yMax + span * 3) { penDown = false; continue; }
+      const cx = toX(x), cy = toY(y);
+      if (!penDown) { ctx.moveTo(cx, cy); penDown = true; }
+      else          { ctx.lineTo(cx, cy); }
+    }
+    ctx.stroke();
+
+    // End arrows
+    function drawArrow(xTip, xBack) {
+      const yTip = fn(xTip), yBack = fn(xBack);
+      if (!isFinite(yTip) || !isFinite(yBack)) return;
+      const ex = toX(xTip), ey = toY(yTip);
+      const sx = toX(xBack), sy = toY(yBack);
+      const angle = Math.atan2(ey - sy, ex - sx);
+      const L = 13;
+      ctx.strokeStyle = curveColor; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey); ctx.lineTo(ex - L*Math.cos(angle-0.38), ey - L*Math.sin(angle-0.38));
+      ctx.moveTo(ex, ey); ctx.lineTo(ex - L*Math.cos(angle+0.38), ey - L*Math.sin(angle+0.38));
+      ctx.stroke();
+    }
+    drawArrow(xMax, xMax - dx*6);
+    drawArrow(xMin, xMin + dx*6);
+  }
+
   /* ── Init ── */
   document.addEventListener('DOMContentLoaded', () => {
-    if (window.MathJax) {
-      MathJax.startup.promise.then(() => loadQuestion());
-    } else {
-      loadQuestion();
-    }
+    if (window.MathJax) MathJax.startup.promise.then(() => {});
   });
 </script>
 </body>
